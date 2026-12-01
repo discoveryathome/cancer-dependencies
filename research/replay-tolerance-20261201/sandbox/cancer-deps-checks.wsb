@@ -1,0 +1,17 @@
+<Configuration>
+  <Networking>Disable</Networking>
+  <vGPU>Disable</vGPU>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <ProtectedClient>Enable</ProtectedClient>
+  <MappedFolders>
+    <MappedFolder><HostFolder>C:\Python312</HostFolder><SandboxFolder>C:\Python312</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>%WORK%\.venv</HostFolder><SandboxFolder>%WORK%\.venv</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>%WORK%\sandbox\trees</HostFolder><SandboxFolder>C:\trees</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>%WORK%\sandbox\in</HostFolder><SandboxFolder>C:\sbin</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>%WORK%\sandbox\out</HostFolder><SandboxFolder>C:\sbout</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>cmd.exe /c C:\sbin\run.cmd</Command></LogonCommand>
+</Configuration>

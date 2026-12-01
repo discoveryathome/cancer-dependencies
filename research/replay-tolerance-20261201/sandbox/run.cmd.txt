@@ -1,0 +1,44 @@
+@echo off
+rem Runs inside Windows Sandbox only. Networking disabled; trees, venv and Python mapped read-only.
+setlocal
+set PYTHONDONTWRITEBYTECODE=1
+set PYTHONUTF8=1
+set PY=%WORK%\.venv\Scripts\python.exe
+set OUT=C:\sbout
+set TMP=C:\sbtmp
+set TEMP=C:\sbtmp
+mkdir C:\sbtmp 2>nul
+echo started %DATE% %TIME% > %OUT%\STARTED.txt
+"%PY%" -c "import platform,sys,numpy;print(platform.platform(),sys.version,'numpy',numpy.__version__)" > %OUT%\00_env.txt 2>&1
+for %%T in (base patched) do call :tree %%T
+call :run patched 04_replay_all src\readiness_replay.py all
+call :run patched 05_pytest_replay -m pytest -p no:cacheprovider tests\test_readiness_replay.py -q
+call :run patched 06_check_history src\check_history.py
+call :run base 06_check_history src\check_history.py
+echo done %DATE% %TIME% > %OUT%\DONE.txt
+exit /b 0
+
+:tree
+call :run %1 01_verify_smarca2 src\readiness.py verify --candidate research\readiness-20261021\candidates\SMARCA2.json
+call :run %1 02_verify_starter_refit src\readiness.py verify --candidate research\readiness-20261021\starter.json --refit
+call :run %1 03_pytest_readiness -m pytest -p no:cacheprovider tests\test_readiness.py -q --deselect tests/test_readiness.py::test_development_excludes_historical_final
+exit /b 0
+
+:run
+set TREE=%1
+set NAME=%2
+shift
+shift
+set ARGS=
+:collect
+if "%~1"=="" goto go
+set ARGS=%ARGS% %1
+shift
+goto collect
+:go
+pushd C:\trees\%TREE%
+echo $ python%ARGS% > %OUT%\%TREE%_%NAME%.txt
+"%PY%"%ARGS% >> %OUT%\%TREE%_%NAME%.txt 2>&1
+echo exit=%ERRORLEVEL% >> %OUT%\%TREE%_%NAME%.txt
+popd
+exit /b 0
