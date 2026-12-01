@@ -1,0 +1,184 @@
+{
+  "BRAF": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 17,
+      "max_abs": 2.220446049250313e-16,
+      "max_rel": 9.371841972076544e-15
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 33,
+      "max_abs": 7.28583859910259e-17,
+      "max_rel": 3.0751356470876353e-15
+    }
+  },
+  "KRAS": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 20,
+      "max_abs": 2.220446049250313e-16,
+      "max_rel": 7.30533852114837e-15
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 25,
+      "max_abs": 2.220446049250313e-16,
+      "max_rel": 2.827908986721874e-14
+    }
+  },
+  "NRAS": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 4,
+      "max_abs": 1.1102230246251565e-16,
+      "max_rel": 4.511043463341799e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 28,
+      "max_abs": 1.1535911115245767e-16,
+      "max_rel": 1.495604340541743e-14
+    }
+  },
+  "EGFR": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 15,
+      "max_abs": 2.7755575615628914e-17,
+      "max_rel": 4.453590420151836e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 33,
+      "max_abs": 4.996003610813204e-16,
+      "max_rel": 7.552323986680437e-15
+    }
+  },
+  "ERBB2": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 12,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 2.9075190495268446e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 32,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 5.961596023340598e-16
+    }
+  },
+  "PIK3CA": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 10,
+      "max_abs": 1.1102230246251565e-16,
+      "max_rel": 2.9052144539341863e-15
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 25,
+      "max_abs": 1.942890293094024e-16,
+      "max_rel": 3.047235605764965e-15
+    }
+  },
+  "SMARCA2": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 16,
+      "max_abs": 2.7755575615628914e-17,
+      "max_rel": 3.9917406241066485e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 37,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 2.2400717078460834e-15
+    }
+  },
+  "SMARCA4": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 11,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 3.336675863022187e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 36,
+      "max_abs": 1.1102230246251565e-16,
+      "max_rel": 1.4487012371925838e-13
+    }
+  },
+  "ARID1B": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 4,
+      "max_abs": 6.938893903907228e-18,
+      "max_rel": 1.692110534496542e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 34,
+      "max_abs": 1.1102230246251565e-16,
+      "max_rel": 4.814520209562457e-15
+    }
+  },
+  "STAG1": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 8,
+      "max_abs": 2.7755575615628914e-17,
+      "max_rel": 2.034348369681139e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 36,
+      "max_abs": 1.1796119636642288e-16,
+      "max_rel": 3.1500076235811423e-15
+    }
+  },
+  "MDM2": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 20,
+      "max_abs": 1.1102230246251565e-16,
+      "max_rel": 5.357889598432707e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 28,
+      "max_abs": 1.8041124150158794e-16,
+      "max_rel": 2.508469401213601e-15
+    }
+  },
+  "PRMT5": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 9,
+      "max_abs": 2.220446049250313e-16,
+      "max_rel": 6.473717151463729e-15
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 32,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 3.4131037499654853e-15
+    }
+  },
+  "starter(SMARCA2)": {
+    "native": {
+      "float_leaves": 61,
+      "differing": 16,
+      "max_abs": 2.7755575615628914e-17,
+      "max_rel": 3.9917406241066485e-16
+    },
+    "exact": {
+      "float_leaves": 61,
+      "differing": 37,
+      "max_abs": 5.551115123125783e-17,
+      "max_rel": 2.2400717078460834e-15
+    }
+  }
+}

@@ -1,0 +1,636 @@
+##### STARTED.txt
+started 01/12/2026 10:20:04.58
+##### 00_env.txt
+Windows-11-10.0.26100-SP0 3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)] numpy 2.2.6
+##### base_01_verify_smarca2.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\candidates\SMARCA2.json
+Traceback (most recent call last):
+  File "C:\trees\base\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\base\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\base\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### base_02_verify_starter_refit.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\starter.json --refit
+Traceback (most recent call last):
+  File "C:\trees\base\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\base\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\base\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### base_03_pytest_readiness.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness.py -q --deselect tests/test_readiness.py::test_development_excludes_historical_final
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_positive_and_incomplete_or_forged_candidates ______________
+
+    def test_positive_and_incomplete_or_forged_candidates():
+>       original=json.loads((r.OUT/'candidates/SMARCA2.json').read_text());assert r.verify(r.OUT/'candidates/SMARCA2.json')['valid']
+
+tests\test_readiness.py:8:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/base/research/readiness-20261021/candidates/SMARCA2.json')
+refit = False
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+_______ test_training_fold_refit_rejects_consistently_rescored_forgery ________
+
+    def test_training_fold_refit_rejects_consistently_rescored_forgery():
+>       p=r.OUT/'starter.json';assert r.verify(p,refit=True)['valid']
+
+tests\test_readiness.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/base/research/readiness-20261021/starter.json')
+refit = True
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_readiness.py::test_positive_and_incomplete_or_forged_candidates
+FAILED tests/test_readiness.py::test_training_fold_refit_rejects_consistently_rescored_forgery
+2 failed, 1 passed, 1 deselected in 22.38s
+exit=1
+##### base_06_check_history.txt
+$ python src\check_history.py
+PASS readiness: 82 hashes (5 explicit entry snapshots)
+PASS qualification: 35 hashes (0 explicit entry snapshots)
+PASS transfer-trial: 13 hashes (0 explicit entry snapshots)
+PASS transfer-results: 31 hashes (0 explicit entry snapshots)
+PASS contributor-support: 31 hashes (0 explicit entry snapshots)
+PASS robustness: 33 hashes (0 explicit entry snapshots)
+exit=0
+##### patched_01_verify_smarca2.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\candidates\SMARCA2.json
+Traceback (most recent call last):
+  File "C:\trees\patched\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### patched_02_verify_starter_refit.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\starter.json --refit
+Traceback (most recent call last):
+  File "C:\trees\patched\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### patched_03_pytest_readiness.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness.py -q --deselect tests/test_readiness.py::test_development_excludes_historical_final
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_positive_and_incomplete_or_forged_candidates ______________
+
+    def test_positive_and_incomplete_or_forged_candidates():
+>       original=json.loads((r.OUT/'candidates/SMARCA2.json').read_text());assert r.verify(r.OUT/'candidates/SMARCA2.json')['valid']
+
+tests\test_readiness.py:8:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/SMARCA2.json')
+refit = False
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+_______ test_training_fold_refit_rejects_consistently_rescored_forgery ________
+
+    def test_training_fold_refit_rejects_consistently_rescored_forgery():
+>       p=r.OUT/'starter.json';assert r.verify(p,refit=True)['valid']
+
+tests\test_readiness.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/starter.json')
+refit = True
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_readiness.py::test_positive_and_incomplete_or_forged_candidates
+FAILED tests/test_readiness.py::test_training_fold_refit_rejects_consistently_rescored_forgery
+2 failed, 1 passed, 1 deselected in 21.87s
+exit=1
+##### patched_04_replay_all.txt
+$ python src\readiness_replay.py all
+Traceback (most recent call last):
+  File "C:\trees\patched\src\readiness_replay.py", line 93, in <module>
+    main()
+  File "C:\trees\patched\src\readiness_replay.py", line 86, in main
+    print(dumps(verify_all()))
+                ^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness_replay.py", line 76, in verify_all
+    res = verify(r.ROOT / c['candidate'])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness_replay.py", line 56, in verify
+    if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### patched_05_pytest_replay.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness_replay.py -q
+FFFFFFFFFFFFF..FF                                                        [100%]
+================================== FAILURES ===================================
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/BRAF.json] _
+
+candidate = 'research/readiness-20261021/candidates/BRAF.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/BRAF.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/KRAS.json] _
+
+candidate = 'research/readiness-20261021/candidates/KRAS.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/KRAS.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/NRAS.json] _
+
+candidate = 'research/readiness-20261021/candidates/NRAS.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/NRAS.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/EGFR.json] _
+
+candidate = 'research/readiness-20261021/candidates/EGFR.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/EGFR.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/ERBB2.json] _
+
+candidate = 'research/readiness-20261021/candidates/ERBB2.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/ERBB2.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/PIK3CA.json] _
+
+candidate = 'research/readiness-20261021/candidates/PIK3CA.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/PIK3CA.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/SMARCA2.json] _
+
+candidate = 'research/readiness-20261021/candidates/SMARCA2.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/SMARCA2.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/SMARCA4.json] _
+
+candidate = 'research/readiness-20261021/candidates/SMARCA4.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/SMARCA4.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/ARID1B.json] _
+
+candidate = 'research/readiness-20261021/candidates/ARID1B.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/ARID1B.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/STAG1.json] _
+
+candidate = 'research/readiness-20261021/candidates/STAG1.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/STAG1.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/MDM2.json] _
+
+candidate = 'research/readiness-20261021/candidates/MDM2.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/MDM2.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_ test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/PRMT5.json] _
+
+candidate = 'research/readiness-20261021/candidates/PRMT5.json'
+
+    @pytest.mark.parametrize('candidate', CANDIDATES)
+    def test_all_saved_candidates_replay_within_tolerance(candidate):
+>       res = rr.verify(ROOT / candidate)
+
+tests\test_readiness_replay.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/PRMT5.json')
+refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_________________ test_starter_refit_replays_within_tolerance _________________
+
+    def test_starter_refit_replays_within_tolerance():
+>       assert rr.verify(r.OUT / 'starter.json', refit=True)['valid']
+
+tests\test_readiness_replay.py:19:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/starter.json')
+refit = True
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+__ test_refit_rejects_consistently_rescored_forgery_and_small_material_shift __
+
+    def test_refit_rejects_consistently_rescored_forgery_and_small_material_shift():
+        _, frame, _ = r.load_development(); ref = json.loads((r.OUT / 'baselines/SMARCA2.json').read_text())
+        for shift in (.01, 1e-9):
+            d = json.loads((r.OUT / 'starter.json').read_text()); d['folds'][0]['model']['intercept'] += shift
+            d['metrics'] = r.summarize(frame, 'SMARCA2', d['folds'], ref['folds'])
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / 'bad.json'; path.write_text(json.dumps(d))
+>               assert rr.verify(path)['valid']
+
+tests\test_readiness_replay.py:76:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/sbtmp/tmpxnj1mo5a/bad.json'), refit = False
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+_________________ test_refit_rejects_changed_discrete_choice __________________
+
+    def test_refit_rejects_changed_discrete_choice():
+        _, frame, _ = r.load_development(); ref = json.loads((r.OUT / 'baselines/SMARCA2.json').read_text())
+        d = json.loads((r.OUT / 'starter.json').read_text()); m = d['folds'][0]['model']
+        m['alpha'] = 10 if m['alpha'] != 10 else 100
+        d['metrics'] = r.summarize(frame, 'SMARCA2', d['folds'], ref['folds'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bad.json'; path.write_text(json.dumps(d))
+            with pytest.raises(ValueError, match='refit differs'):
+>               rr.verify(path, refit=True)
+
+tests\test_readiness_replay.py:89:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/sbtmp/tmp1jozh9jm/bad.json'), refit = True
+
+    def verify(file, refit=False):
+        cfg, frame, lock = r.load_development(); d = json.loads(pathlib.Path(file).read_text()); target = d.get('target')
+        if target not in cfg['targets'] or d.get('version') != 'compact-development-v1': raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256') != sha256(r.OUT / 'development-lock.json'): raise ValueError('Wrong development binding')
+        portfolio = json.loads((r.OUT / 'portfolio.json').read_text()); card = next(c for c in portfolio['targets'] if c['target'] == target)
+        refpath = r.ROOT / card['baseline']
+        if sha256(refpath) != card['baseline_sha256']: raise ValueError('Reference artifact changed')
+        ref = json.loads(refpath.read_text()); expected = r.summarize(frame, target, d['folds'], ref['folds'])
+>       if not same_within(d.get('metrics'), expected): raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness_replay.py:56: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_refit_rejects_changed_discrete_choice():
+        _, frame, _ = r.load_development(); ref = json.loads((r.OUT / 'baselines/SMARCA2.json').read_text())
+        d = json.loads((r.OUT / 'starter.json').read_text()); m = d['folds'][0]['model']
+        m['alpha'] = 10 if m['alpha'] != 10 else 100
+        d['metrics'] = r.summarize(frame, 'SMARCA2', d['folds'], ref['folds'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bad.json'; path.write_text(json.dumps(d))
+>           with pytest.raises(ValueError, match='refit differs'):
+E           AssertionError: Regex pattern did not match.
+E            Regex: 'refit differs'
+E            Input: 'Candidate metrics/completeness mismatch'
+
+tests\test_readiness_replay.py:88: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/BRAF.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/KRAS.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/NRAS.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/EGFR.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/ERBB2.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/PIK3CA.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/SMARCA2.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/SMARCA4.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/ARID1B.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/STAG1.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/MDM2.json]
+FAILED tests/test_readiness_replay.py::test_all_saved_candidates_replay_within_tolerance[research/readiness-20261021/candidates/PRMT5.json]
+FAILED tests/test_readiness_replay.py::test_starter_refit_replays_within_tolerance
+FAILED tests/test_readiness_replay.py::test_refit_rejects_consistently_rescored_forgery_and_small_material_shift
+FAILED tests/test_readiness_replay.py::test_refit_rejects_changed_discrete_choice
+15 failed, 2 passed in 29.96s
+exit=1
+##### patched_06_check_history.txt
+$ python src\check_history.py
+PASS readiness: 82 hashes (5 explicit entry snapshots)
+PASS qualification: 35 hashes (0 explicit entry snapshots)
+PASS transfer-trial: 13 hashes (0 explicit entry snapshots)
+PASS transfer-results: 31 hashes (0 explicit entry snapshots)
+PASS contributor-support: 31 hashes (0 explicit entry snapshots)
+PASS robustness: 33 hashes (0 explicit entry snapshots)
+exit=0
+##### DONE.txt
+done 01/12/2026 10:23:33.16

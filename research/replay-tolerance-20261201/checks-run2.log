@@ -1,0 +1,342 @@
+##### STARTED.txt
+started 01/12/2026 10:25:15.09
+##### 00_env.txt
+Windows-11-10.0.26100-SP0 3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)] numpy 2.2.6
+##### base_01_verify_smarca2.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\candidates\SMARCA2.json
+Traceback (most recent call last):
+  File "C:\trees\base\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\base\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\base\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### base_02_verify_starter_refit.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\starter.json --refit
+Traceback (most recent call last):
+  File "C:\trees\base\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\base\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\base\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### base_03_pytest_readiness.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness.py -q --deselect tests/test_readiness.py::test_development_excludes_historical_final
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_positive_and_incomplete_or_forged_candidates ______________
+
+    def test_positive_and_incomplete_or_forged_candidates():
+>       original=json.loads((r.OUT/'candidates/SMARCA2.json').read_text());assert r.verify(r.OUT/'candidates/SMARCA2.json')['valid']
+
+tests\test_readiness.py:8:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/base/research/readiness-20261021/candidates/SMARCA2.json')
+refit = False
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+_______ test_training_fold_refit_rejects_consistently_rescored_forgery ________
+
+    def test_training_fold_refit_rejects_consistently_rescored_forgery():
+>       p=r.OUT/'starter.json';assert r.verify(p,refit=True)['valid']
+
+tests\test_readiness.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/base/research/readiness-20261021/starter.json')
+refit = True
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_readiness.py::test_positive_and_incomplete_or_forged_candidates
+FAILED tests/test_readiness.py::test_training_fold_refit_rejects_consistently_rescored_forgery
+2 failed, 1 passed, 1 deselected in 20.05s
+exit=1
+##### base_06_check_history.txt
+$ python src\check_history.py
+PASS readiness: 82 hashes (5 explicit entry snapshots)
+PASS qualification: 35 hashes (0 explicit entry snapshots)
+PASS transfer-trial: 13 hashes (0 explicit entry snapshots)
+PASS transfer-results: 31 hashes (0 explicit entry snapshots)
+PASS contributor-support: 31 hashes (0 explicit entry snapshots)
+PASS robustness: 33 hashes (0 explicit entry snapshots)
+exit=0
+##### patched_01_verify_smarca2.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\candidates\SMARCA2.json
+Traceback (most recent call last):
+  File "C:\trees\patched\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### patched_02_verify_starter_refit.txt
+$ python src\readiness.py verify --candidate research\readiness-20261021\starter.json --refit
+Traceback (most recent call last):
+  File "C:\trees\patched\src\readiness.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 128, in main
+    print(dumps(verify(a.candidate,a.refit)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\trees\patched\src\readiness.py", line 67, in verify
+    if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Candidate metrics/completeness mismatch
+exit=1
+##### patched_03_pytest_readiness.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness.py -q --deselect tests/test_readiness.py::test_development_excludes_historical_final
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_positive_and_incomplete_or_forged_candidates ______________
+
+    def test_positive_and_incomplete_or_forged_candidates():
+>       original=json.loads((r.OUT/'candidates/SMARCA2.json').read_text());assert r.verify(r.OUT/'candidates/SMARCA2.json')['valid']
+
+tests\test_readiness.py:8:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/candidates/SMARCA2.json')
+refit = False
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+_______ test_training_fold_refit_rejects_consistently_rescored_forgery ________
+
+    def test_training_fold_refit_rejects_consistently_rescored_forgery():
+>       p=r.OUT/'starter.json';assert r.verify(p,refit=True)['valid']
+
+tests\test_readiness.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+file = WindowsPath('C:/trees/patched/research/readiness-20261021/starter.json')
+refit = True
+
+    def verify(file,refit=False):
+        cfg,frame,lock=load_development();d=json.loads(pathlib.Path(file).read_text());target=d.get('target')
+        if target not in cfg['targets'] or d.get('version')!='compact-development-v1':raise ValueError('Wrong target/version')
+        if d.get('development_lock_sha256')!=sha256(OUT/'development-lock.json'):raise ValueError('Wrong development binding')
+        portfolio=json.loads((OUT/'portfolio.json').read_text());card=next(c for c in portfolio['targets'] if c['target']==target)
+        refpath=ROOT/card['baseline']
+        if sha256(refpath)!=card['baseline_sha256']:raise ValueError('Reference artifact changed')
+        ref=json.loads(refpath.read_text());expected=summarize(frame,target,d['folds'],ref['folds'])
+>       if d.get('metrics')!=expected:raise ValueError('Candidate metrics/completeness mismatch')
+E       ValueError: Candidate metrics/completeness mismatch
+
+src\readiness.py:67: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_readiness.py::test_positive_and_incomplete_or_forged_candidates
+FAILED tests/test_readiness.py::test_training_fold_refit_rejects_consistently_rescored_forgery
+2 failed, 1 passed, 1 deselected in 20.24s
+exit=1
+##### patched_04_replay_all.txt
+$ python src\readiness_replay.py all
+{
+  "packages": [
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          17,
+          2.220446049250313e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/BRAF.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          20,
+          2.220446049250313e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/KRAS.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          4,
+          1.1102230246251565e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/NRAS.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          15,
+          2.7755575615628914e-17
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/EGFR.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          12,
+          5.551115123125783e-17
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/ERBB2.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          10,
+          1.1102230246251565e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/PIK3CA.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          16,
+          2.7755575615628914e-17
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/SMARCA2.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          11,
+          5.551115123125783e-17
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/SMARCA4.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          4,
+          6.938893903907228e-18
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/ARID1B.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          8,
+          2.7755575615628914e-17
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/STAG1.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          20,
+          1.1102230246251565e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/MDM2.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          9,
+          2.220446049250313e-16
+        ],
+        "refit": null
+      },
+      "package": "research/readiness-20261021/candidates/PRMT5.json"
+    },
+    {
+      "drift_vs_saved": {
+        "metrics": [
+          16,
+          2.7755575615628914e-17
+        ],
+        "refit": [
+          23,
+          5.828670879282072e-16
+        ]
+      },
+      "package": "research/readiness-20261021/starter.json",
+      "refit": true
+    }
+  ],
+  "tolerance": {
+    "abs_tol": 1e-12,
+    "rel_tol": 1e-12
+  },
+  "valid": true
+}
+
+exit=0
+##### patched_05_pytest_replay.txt
+$ python -m pytest -p no:cacheprovider tests\test_readiness_replay.py -q
+..................                                                       [100%]
+18 passed in 21.46s
+exit=0
+##### patched_06_check_history.txt
+$ python src\check_history.py
+PASS readiness: 82 hashes (5 explicit entry snapshots)
+PASS qualification: 35 hashes (0 explicit entry snapshots)
+PASS transfer-trial: 13 hashes (0 explicit entry snapshots)
+PASS transfer-results: 31 hashes (0 explicit entry snapshots)
+PASS contributor-support: 31 hashes (0 explicit entry snapshots)
+PASS robustness: 33 hashes (0 explicit entry snapshots)
+exit=0
+##### DONE.txt
+done 01/12/2026 10:28:00.12
